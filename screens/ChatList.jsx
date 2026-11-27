@@ -1,13 +1,13 @@
-import { useState } from 'react';
 import { View, FlatList, Pressable, StyleSheet } from 'react-native';
 import ChatItem from '../components/ChatItem';
-import initialChat from '../Data/chats.json';
+import { useChats } from '../context/ChatContext';
 
 const ChatList = ({ navigation }) => {
-  const [chats] = useState(initialChat);
+  const { chats, markAsRead } = useChats();
 
   const selectChat = (item) => {
-    navigation.navigate('Single Chat', { chat: item });
+    markAsRead(item.id);
+    navigation.navigate('Single Chat', { chatId: item.id, name: item.name });
   };
 
   return (

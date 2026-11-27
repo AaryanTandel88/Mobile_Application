@@ -1,7 +1,12 @@
 import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { useChats } from '../context/ChatContext';
 
 const IndividualChat = ({ route }) => {
-  const { chat } = route.params;
+  const { chatId } = route.params;
+  const { chats } = useChats();
+  const chat = chats.find((c) => c.id === chatId);
+
+  if (!chat) return null;
 
   return (
     <View style={styles.container}>
