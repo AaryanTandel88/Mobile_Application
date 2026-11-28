@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
 import {
   View,
   Text,
@@ -12,13 +12,31 @@ import {
 import { useChats } from '../context/ChatContext';
 import MessageBubble from '../components/MessageBubble';
 
-const IndividualChat = ({ route }) => {
+const IndividualChat = ({ route, navigation }) => {
   const { chatId } = route.params;
   const { chats, sendMessage } = useChats();
   const [text, setText] = useState('');
   const listRef = useRef(null);
 
   const chat = chats.find((c) => c.id === chatId);
+
+  useLayoutEffect(() => {
+    if (!chat) return;
+    navigation.setOptions({
+      headerTitle: () => (
+        <View style={styles.headerTitle}>
+          <View style={styles.headerAvatar}>
+            <Text style={styles.headerAvatarText}>{chat.avatar}</Text>
+          </View>
+          <View>
+            <Text style={styles.headerName}>{chat.name}</Text>
+            <Text style={styles.headerStatus}>online</Text>
+          </View>
+        </View>
+      ),
+    });
+  }, [navigation, chat?.name, chat?.avatar]);
+
   if (!chat) return null;
 
   const handleSend = () => {
@@ -62,6 +80,33 @@ const IndividualChat = ({ route }) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#ECE5DD' },
   list: { padding: 12 },
+  headerTitle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  headerAvatar: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#128C7E',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerAvatarText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  headerName: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  headerStatus: {
+    color: '#D1FAE5',
+    fontSize: 12,
+  },
   inputBar: {
     flexDirection: 'row',
     alignItems: 'center',
