@@ -1,11 +1,13 @@
 import { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import * as Haptics from 'expo-haptics';
+import * as Clipboard from 'expo-clipboard';
 import {
   View,
   Text,
   FlatList,
   TextInput,
   Pressable,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -23,9 +25,10 @@ const AUTO_REPLIES = [
 
 const IndividualChat = ({ route, navigation }) => {
   const { chatId } = route.params;
-  const { chats, sendMessage, receiveMessage } = useChats();
+  const { chats, sendMessage, receiveMessage, deleteMessage } = useChats();
   const [text, setText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [replyTo, setReplyTo] = useState(null);
   const listRef = useRef(null);
   const replyTimerRef = useRef(null);
 
@@ -58,14 +61,37 @@ const IndividualChat = ({ route, navigation }) => {
 
   if (!chat) return null;
 
+  const handleLongPress = (msg) => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+    Alert.alert('Message Options', msg.text, [
+      {
+        text: 'Reply',
+        onPress: () => setReplyTo({ sender: msg.sender, text: msg.text }),
+      },
+      {
+        text: 'Copy',
+        onPress: () => Clipboard.setStringAsync(msg.text),
+      },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => deleteMessage(chatId, msg.id),
+      },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
+
   const handleSend = () => {
     const trimmed = text.trim();
     if (!trimmed) return;
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
-    sendMessage(chatId, trimmed);
+    sendMessage(chatId, trimmed, replyTo);
     setText('');
+    setReplyTo(null);
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
 
     if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
@@ -90,8 +116,24 @@ const IndividualChat = ({ route, navigation }) => {
         data={chat.messages}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.list}
-        renderItem={({ item }) => <MessageBubble message={item} />}
+        renderItem={({ item }) => (
+          <MessageBubble message={item} onLongPress={handleLongPress} />
+        )}
       />
+
+      {replyTo && (
+        <View style={styles.replyBanner}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.replyBannerSender}>{replyTo.sender}</Text>
+            <Text numberOfLines={1} style={styles.replyBannerText}>
+              {replyTo.text}
+            </Text>
+          </View>
+          <Pressable onPress={() => setReplyTo(null)}>
+            <Text style={styles.replyBannerClose}>✕</Text>
+          </Pressable>
+        </View>
+      )}
 
       <View style={styles.inputBar}>
         <TextInput
@@ -138,6 +180,30 @@ const styles = StyleSheet.create({
   headerStatus: {
     color: '#D1FAE5',
     fontSize: 12,
+  },
+  replyBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: '#E5E7EB',
+    borderLeftWidth: 4,
+    borderLeftColor: '#075E54',
+  },
+  replyBannerSender: {
+    fontWeight: 'bold',
+    color: '#075E54',
+    fontSize: 12,
+  },
+  replyBannerText: {
+    fontSize: 13,
+    color: '#374151',
+  },
+  replyBannerClose: {
+    fontWeight: 'bold',
+    paddingHorizontal: 8,
+    fontSize: 15,
+    color: '#4b5563',
   },
   inputBar: {
     flexDirection: 'row',

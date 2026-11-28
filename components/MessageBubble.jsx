@@ -1,10 +1,13 @@
-import { View, Text, Platform, StyleSheet } from 'react-native';
+import { View, Text, Pressable, Platform, StyleSheet } from 'react-native';
 
-export default function MessageBubble({ message }) {
+export default function MessageBubble({ message, onLongPress }) {
   const isMe = message.sender === 'me';
 
   return (
-    <View style={[styles.row, isMe ? styles.rowRight : styles.rowLeft]}>
+    <Pressable
+      onLongPress={() => onLongPress?.(message)}
+      style={[styles.row, isMe ? styles.rowRight : styles.rowLeft]}
+    >
       <View style={[styles.bubble, isMe ? styles.bubbleMe : styles.bubbleOther]}>
         {message.replyTo && (
           <View style={styles.replyBox}>
@@ -20,7 +23,7 @@ export default function MessageBubble({ message }) {
           {isMe && <Text style={styles.ticks}>✓✓</Text>}
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
