@@ -1,9 +1,17 @@
-import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { View, Text, FlatList, Pressable, Alert, Platform, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 import { useChats } from '../context/ChatContext';
 
 export default function CallsScreen() {
   const { chats } = useChats();
+
+  const handleCall = (name) => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    Alert.alert('Calling...', `Starting voice call with ${name}`);
+  };
 
   return (
     <View style={styles.container}>
@@ -21,11 +29,23 @@ export default function CallsScreen() {
                 <Text style={[styles.name, missed && { color: '#dc2626' }]}>
                   {item.name}
                 </Text>
-                <Text style={styles.time}>
-                  {missed ? 'Missed call' : 'Outgoing • Yesterday'}
-                </Text>
+                <View style={styles.subRow}>
+                  <Ionicons
+                    name={missed ? 'arrow-down-left' : 'arrow-up-right'}
+                    size={14}
+                    color={missed ? '#dc2626' : '#16a34a'}
+                  />
+                  <Text style={styles.time}>
+                    {missed ? 'Missed call • Today' : 'Outgoing • Yesterday'}
+                  </Text>
+                </View>
               </View>
-              <Ionicons name="call" size={20} color="#075E54" />
+              <Pressable
+                style={styles.callBtn}
+                onPress={() => handleCall(item.name)}
+              >
+                <Ionicons name="call" size={20} color="#075E54" />
+              </Pressable>
             </View>
           );
         }}
@@ -54,5 +74,7 @@ const styles = StyleSheet.create({
   },
   avatarText: { color: '#fff', fontWeight: 'bold' },
   name: { fontSize: 16, fontWeight: '600', color: '#111827' },
-  time: { fontSize: 13, color: '#6b7280', marginTop: 2 },
+  subRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  time: { fontSize: 13, color: '#6b7280' },
+  callBtn: { padding: 8, borderRadius: 20 },
 });
