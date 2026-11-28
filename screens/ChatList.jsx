@@ -5,6 +5,7 @@ import {
   TextInput,
   FlatList,
   Pressable,
+  Platform,
   StyleSheet,
 } from 'react-native';
 import ChatItem from '../components/ChatItem';
@@ -84,10 +85,26 @@ const ChatList = ({ navigation }) => {
         windowSize={4}
         data={filteredChats}
         renderItem={({ item }) => (
-          <Pressable onPress={() => selectChat(item)}>
+          <Pressable
+            android_ripple={{ color: '#e5e7eb' }}
+            style={({ pressed }) => [
+              Platform.OS === 'ios' && pressed && styles.rowPressed,
+            ]}
+            onPress={() => selectChat(item)}
+          >
             <ChatItem chat={item} />
           </Pressable>
         )}
+        ListEmptyComponent={
+          <View style={styles.emptyWrap}>
+            <Text style={styles.emptyTitle}>No chats found</Text>
+            <Text style={styles.emptySub}>
+              {filter === 'unread'
+                ? 'You are all caught up on unread messages.'
+                : 'Try searching for a different contact or message.'}
+            </Text>
+          </View>
+        }
         keyExtractor={(item) => String(item.id)}
       />
     </View>
@@ -145,6 +162,25 @@ const styles = StyleSheet.create({
   },
   chipTextActive: {
     color: '#075E54',
+  },
+  rowPressed: {
+    backgroundColor: '#f3f4f6',
+  },
+  emptyWrap: {
+    alignItems: 'center',
+    paddingTop: 64,
+    paddingHorizontal: 24,
+  },
+  emptyTitle: {
+    fontSize: 17,
+    fontWeight: '600',
+    color: '#111827',
+    marginBottom: 6,
+  },
+  emptySub: {
+    fontSize: 14,
+    color: '#6b7280',
+    textAlign: 'center',
   },
 });
 
