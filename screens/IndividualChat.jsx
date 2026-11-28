@@ -1,4 +1,5 @@
 import { useState, useRef, useLayoutEffect, useEffect } from 'react';
+import * as Haptics from 'expo-haptics';
 import {
   View,
   Text,
@@ -60,6 +61,9 @@ const IndividualChat = ({ route, navigation }) => {
   const handleSend = () => {
     const trimmed = text.trim();
     if (!trimmed) return;
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
     sendMessage(chatId, trimmed);
     setText('');
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
