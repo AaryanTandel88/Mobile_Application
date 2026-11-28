@@ -1,4 +1,4 @@
-import { useState, useRef, useLayoutEffect } from 'react';
+import { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import {
   View,
   Text,
@@ -12,13 +12,29 @@ import {
 import { useChats } from '../context/ChatContext';
 import MessageBubble from '../components/MessageBubble';
 
+const AUTO_REPLIES = [
+  'Got it! 👍',
+  'Sounds good to me!',
+  'Let me check and get back to you.',
+  'Haha nice 😄',
+  'Sure, works for me!',
+];
+
 const IndividualChat = ({ route, navigation }) => {
   const { chatId } = route.params;
-  const { chats, sendMessage } = useChats();
+  const { chats, sendMessage, receiveMessage } = useChats();
   const [text, setText] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
   const listRef = useRef(null);
+  const replyTimerRef = useRef(null);
 
   const chat = chats.find((c) => c.id === chatId);
+
+  useEffect(() => {
+    return () => {
+      if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
+    };
+  }, []);
 
   useLayoutEffect(() => {
     if (!chat) return;
@@ -30,12 +46,14 @@ const IndividualChat = ({ route, navigation }) => {
           </View>
           <View>
             <Text style={styles.headerName}>{chat.name}</Text>
-            <Text style={styles.headerStatus}>online</Text>
+            <Text style={styles.headerStatus}>
+              {isTyping ? 'typing...' : 'online'}
+            </Text>
           </View>
         </View>
       ),
     });
-  }, [navigation, chat?.name, chat?.avatar]);
+  }, [navigation, chat?.name, chat?.avatar, isTyping]);
 
   if (!chat) return null;
 
@@ -45,6 +63,16 @@ const IndividualChat = ({ route, navigation }) => {
     sendMessage(chatId, trimmed);
     setText('');
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
+
+    if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
+    setIsTyping(true);
+    replyTimerRef.current = setTimeout(() => {
+      const reply =
+        AUTO_REPLIES[Math.floor(Math.random() * AUTO_REPLIES.length)];
+      receiveMessage(chatId, reply);
+      setIsTyping(false);
+      setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
+    }, 1200);
   };
 
   return (
