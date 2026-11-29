@@ -165,7 +165,12 @@ const IndividualChat = ({ route, navigation }) => {
         </View>
       )}
 
-      <View style={[styles.inputBar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+      <View
+        style={[
+          styles.inputBar,
+          { paddingBottom: Math.max(insets.bottom, Platform.OS === 'android' ? 48 : 8) },
+        ]}
+      >
         <Pressable
           style={styles.attachBtn}
           onPress={handlePickImage}
