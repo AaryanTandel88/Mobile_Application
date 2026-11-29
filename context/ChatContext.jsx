@@ -48,6 +48,26 @@ export function ChatProvider({ children }) {
     );
   };
 
+  const sendImage = (chatId, imageUri) => {
+    const time = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const newMsg = {
+      id: Date.now(),
+      sender: 'me',
+      text: 'Photo',
+      imageUri,
+      time,
+      status: 'read',
+    };
+    setChats((prev) =>
+      prev.map((chat) =>
+        chat.id === chatId ? { ...chat, messages: [...chat.messages, newMsg] } : chat
+      )
+    );
+  };
+
   const receiveMessage = (chatId, text) => {
     const time = new Date().toLocaleTimeString([], {
       hour: '2-digit',
@@ -112,6 +132,7 @@ export function ChatProvider({ children }) {
         toggleMuted,
         clearChat,
         sendMessage,
+        sendImage,
         receiveMessage,
         deleteMessage,
         createChat,

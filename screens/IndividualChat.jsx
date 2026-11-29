@@ -15,6 +15,7 @@ import {
 import { useChats } from '../context/ChatContext';
 import MessageBubble from '../components/MessageBubble';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 
 const AUTO_REPLIES = [
   'Got it! 👍',
@@ -26,7 +27,7 @@ const AUTO_REPLIES = [
 
 const IndividualChat = ({ route, navigation }) => {
   const { chatId } = route.params;
-  const { chats, sendMessage, receiveMessage, deleteMessage } = useChats();
+  const { chats, sendMessage, sendImage, receiveMessage, deleteMessage } = useChats();
   const [text, setText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [replyTo, setReplyTo] = useState(null);
@@ -116,6 +117,22 @@ const IndividualChat = ({ route, navigation }) => {
     }, 1200);
   };
 
+  const handlePickImage = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: false,
+        quality: 0.85,
+      });
+      if (!result.canceled && result.assets?.[0]?.uri) {
+        sendImage(chatId, result.assets[0].uri);
+        setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
+      }
+    } catch {
+      Alert.alert('Unable to open photos', 'Please try selecting an image again.');
+    }
+  };
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
@@ -147,6 +164,14 @@ const IndividualChat = ({ route, navigation }) => {
       )}
 
       <View style={styles.inputBar}>
+        <Pressable
+          style={styles.attachBtn}
+          onPress={handlePickImage}
+          accessibilityRole="button"
+          accessibilityLabel="Attach image"
+        >
+          <Ionicons name="add-circle" size={30} color="#075E54" />
+        </Pressable>
         <TextInput
           style={styles.input}
           placeholder="Message"
@@ -231,6 +256,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     maxHeight: 100,
   },
+  attachBtn: { paddingHorizontal: 5, paddingVertical: 4 },
   sendBtn: {
     marginLeft: 8,
     backgroundColor: '#075E54',
