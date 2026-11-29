@@ -1,10 +1,44 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import initialChats from '../Data/chats.json';
 
 const ChatContext = createContext();
+const STORAGE_KEY = '@mobile_application/chats';
 
 export function ChatProvider({ children }) {
   const [chats, setChats] = useState(initialChats);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const writeQueue = useRef(Promise.resolve());
+
+  useEffect(() => {
+    let active = true;
+    const loadChats = async () => {
+      try {
+        const savedChats = await AsyncStorage.getItem(STORAGE_KEY);
+        if (!active || !savedChats) return;
+        const parsed = JSON.parse(savedChats);
+        if (Array.isArray(parsed)) setChats(parsed);
+      } catch (error) {
+        console.warn('Unable to load saved chats:', error);
+      } finally {
+        if (active) setIsLoaded(true);
+      }
+    };
+    loadChats();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    const serializedChats = JSON.stringify(chats);
+    writeQueue.current = writeQueue.current
+      .catch(() => {})
+      .then(() => AsyncStorage.setItem(STORAGE_KEY, serializedChats))
+      .catch((error) => console.warn('Unable to save chats:', error));
+  }, [chats, isLoaded]);
 
   const markAsRead = (chatId) => {
     setChats((prev) =>
@@ -127,6 +161,7 @@ export function ChatProvider({ children }) {
     <ChatContext.Provider
       value={{
         chats,
+        isLoaded,
         setChats,
         markAsRead,
         toggleMuted,
@@ -138,9 +173,13 @@ export function ChatProvider({ children }) {
         createChat,
       }}
     >
-      {children}
+      {isLoaded ? children : <View style={styles.loading}><ActivityIndicator size="large" color="#075E54" /></View>}
     </ChatContext.Provider>
   );
 }
+
+const styles = StyleSheet.create({
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
+});
 
 export const useChats = () => useContext(ChatContext);
