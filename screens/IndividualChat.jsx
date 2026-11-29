@@ -16,6 +16,7 @@ import { useChats } from '../context/ChatContext';
 import MessageBubble from '../components/MessageBubble';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AUTO_REPLIES = [
   'Got it! 👍',
@@ -27,6 +28,7 @@ const AUTO_REPLIES = [
 
 const IndividualChat = ({ route, navigation }) => {
   const { chatId } = route.params;
+  const insets = useSafeAreaInsets();
   const { chats, sendMessage, sendImage, receiveMessage, deleteMessage } = useChats();
   const [text, setText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -163,7 +165,7 @@ const IndividualChat = ({ route, navigation }) => {
         </View>
       )}
 
-      <View style={styles.inputBar}>
+      <View style={[styles.inputBar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         <Pressable
           style={styles.attachBtn}
           onPress={handlePickImage}
@@ -256,13 +258,21 @@ const styles = StyleSheet.create({
     fontSize: 15,
     maxHeight: 100,
   },
-  attachBtn: { paddingHorizontal: 5, paddingVertical: 4 },
+  attachBtn: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 4,
+  },
   sendBtn: {
     marginLeft: 8,
     backgroundColor: '#075E54',
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 10,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   sendText: { color: '#fff', fontWeight: '600' },
 });
