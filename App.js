@@ -7,6 +7,7 @@ import ChatList from './screens/ChatList.jsx';
 import StatusScreen from './screens/StatusScreen.jsx';
 import CallsScreen from './screens/CallsScreen.jsx';
 import IndividualChat from './screens/IndividualChat.jsx';
+import ContactInfo from './screens/ContactInfo.jsx';
 import { ChatProvider } from './context/ChatContext.jsx';
 
 const Stack = createNativeStackNavigator();
@@ -65,6 +66,11 @@ export default function App() {
               options={({ route }) => ({
                 title: route.params?.name || 'Chat',
               })}
+            />
+            <Stack.Screen
+              name="Contact Info"
+              component={ContactInfo}
+              options={{ title: 'Contact Info' }}
             />
           </Stack.Navigator>
         </NavigationContainer>

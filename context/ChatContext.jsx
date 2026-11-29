@@ -12,6 +12,22 @@ export function ChatProvider({ children }) {
     );
   };
 
+  const toggleMuted = (chatId) => {
+    setChats((prev) =>
+      prev.map((chat) =>
+        chat.id === chatId ? { ...chat, muted: !chat.muted } : chat
+      )
+    );
+  };
+
+  const clearChat = (chatId) => {
+    setChats((prev) =>
+      prev.map((chat) =>
+        chat.id === chatId ? { ...chat, messages: [], unreadCount: 0 } : chat
+      )
+    );
+  };
+
   const sendMessage = (chatId, text, replyTo = null) => {
     const time = new Date().toLocaleTimeString([], {
       hour: '2-digit',
@@ -93,6 +109,8 @@ export function ChatProvider({ children }) {
         chats,
         setChats,
         markAsRead,
+        toggleMuted,
+        clearChat,
         sendMessage,
         receiveMessage,
         deleteMessage,

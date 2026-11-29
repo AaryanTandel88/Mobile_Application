@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useChats } from '../context/ChatContext';
 import MessageBubble from '../components/MessageBubble';
+import { Ionicons } from '@expo/vector-icons';
 
 const AUTO_REPLIES = [
   'Got it! 👍',
@@ -55,6 +56,16 @@ const IndividualChat = ({ route, navigation }) => {
             </Text>
           </View>
         </View>
+      ),
+      headerRight: () => (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open contact info"
+          hitSlop={10}
+          onPress={() => navigation.navigate('Contact Info', { chatId })}
+        >
+          <Ionicons name="information-circle-outline" size={26} color="#fff" />
+        </Pressable>
       ),
     });
   }, [navigation, chat?.name, chat?.avatar, isTyping]);
