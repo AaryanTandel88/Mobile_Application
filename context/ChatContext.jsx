@@ -61,6 +61,32 @@ export function ChatProvider({ children }) {
     );
   };
 
+  const createChat = (name) => {
+    const cleanName = name.trim();
+    const existing = chats.find(
+      (c) => c.name.toLowerCase() === cleanName.toLowerCase()
+    );
+    if (existing) return existing;
+
+    const initials = cleanName
+      .split(' ')
+      .filter(Boolean)
+      .map((w) => w[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+
+    const newChat = {
+      id: Date.now(),
+      name: cleanName,
+      avatar: initials || 'NC',
+      unreadCount: 0,
+      messages: [],
+    };
+    setChats((prev) => [newChat, ...prev]);
+    return newChat;
+  };
+
   return (
     <ChatContext.Provider
       value={{
@@ -70,6 +96,7 @@ export function ChatProvider({ children }) {
         sendMessage,
         receiveMessage,
         deleteMessage,
+        createChat,
       }}
     >
       {children}
